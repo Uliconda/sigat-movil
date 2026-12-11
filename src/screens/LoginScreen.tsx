@@ -32,7 +32,6 @@ export function LoginScreen() {
     try {
       const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
       if (error) throw error;
-      // Al iniciar sesión, App.js cambia de pantalla automáticamente.
     } catch (error) {
       console.error("Error al iniciar sesión en Supabase:", error);
       Alert.alert("Error de acceso", "No se pudo iniciar sesión. Verifica tu correo y contraseña.");

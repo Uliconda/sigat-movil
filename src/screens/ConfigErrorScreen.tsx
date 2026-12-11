@@ -4,8 +4,6 @@ import { ScrollView, Text, View } from "react-native";
 import { styles } from "../theme/styles";
 import { useTheme } from "../theme/useTheme";
 
-// Se muestra cuando la app se compiló sin la configuración de Supabase, en lugar
-// de cerrarse sin explicación.
 export function ConfigErrorScreen({ message }: { message: string }) {
   const { colors } = useTheme();
   return (

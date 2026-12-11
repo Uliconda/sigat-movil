@@ -139,3 +139,16 @@ describe("agruparPorDepartamento", () => {
     ]);
   });
 });
+
+describe("fechaIngresoDe", () => {
+  const { fechaIngresoDe } = require("../src/utils/fechaIngreso");
+  it("usa la fecha de ingreso si existe", () => {
+    expect(fechaIngresoDe({ fecha_ingreso: "2026-08-15", fecha_registro: "2026-11-01T10:00:00.000Z" })).toBe("2026-08-15");
+  });
+  it("usa el día de registro si no hay fecha de ingreso", () => {
+    expect(fechaIngresoDe({ fecha_registro: new Date(2026, 10, 1, 9).toISOString() })).toBe("2026-11-01");
+  });
+  it("devuelve null sin fechas", () => {
+    expect(fechaIngresoDe({})).toBeNull();
+  });
+});

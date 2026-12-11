@@ -11,8 +11,6 @@ import { useTheme } from "../theme/useTheme";
 import type { StackParamList } from "../types";
 import { contarPorEdificio, SIN_EDIFICIO } from "../utils/ubicacion";
 
-// Edificios del catálogo con cuántos equipos tiene cada uno. Al final, los
-// equipos que todavía no tienen edificio.
 export function EdificiosScreen({ navigation }: NativeStackScreenProps<StackParamList, "Edificios">) {
   const { userData } = useAuth();
   const { colors } = useTheme();

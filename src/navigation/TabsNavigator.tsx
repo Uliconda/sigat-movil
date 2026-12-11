@@ -18,7 +18,6 @@ const PESTANAS: { name: keyof TabParamList; titulo: string; icono: Icono; compon
   { name: "PersonalTab", titulo: "Personal", icono: "people", component: PersonalStack },
 ];
 
-// Pestañas de abajo: Inicio · Edificios · Categorías · Personal.
 export function TabsNavigator() {
   const { colors } = useTheme();
 
@@ -26,9 +25,9 @@ export function TabsNavigator() {
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
+        popToTopOnBlur: true,
         tabBarActiveTintColor: BRAND.primary,
         tabBarInactiveTintColor: colors.subText,
-        // La cámara ocupa toda la pantalla.
         tabBarStyle:
           getFocusedRouteNameFromRoute(route) === "Scanner"
             ? { display: "none" }

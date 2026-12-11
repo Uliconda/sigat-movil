@@ -1,6 +1,3 @@
-// Valida la configuración de Supabase sin depender de React Native, para poder
-// probarla y para que la app muestre un mensaje en lugar de cerrarse.
-
 export interface SupabaseConfig {
   url: string;
   key: string;
@@ -8,7 +5,6 @@ export interface SupabaseConfig {
 
 export type ConfigResult = { ok: true; config: SupabaseConfig } | { ok: false; error: string };
 
-// Valores de ejemplo como "<project-ref>" o "<publishable-key>".
 const esEjemplo = (valor: string) => /[<>]/.test(valor);
 
 export function validateSupabaseConfig(url?: string, key?: string): ConfigResult {

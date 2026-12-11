@@ -1,4 +1,3 @@
-// Pruebas de integración del modo sin conexión con un Supabase simulado en memoria.
 import type AsyncStorageType from "@react-native-async-storage/async-storage";
 import type * as SupabaseData from "../src/services/supabaseData";
 import type { FakeDb } from "../test/fakeSupabase";
@@ -20,7 +19,6 @@ jest.mock("../src/services/supabaseClient", () => ({
 }));
 
 const USER_ID = "user-1";
-// Deja terminar las sincronizaciones que se disparan solas en segundo plano.
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 let data: typeof SupabaseData;
@@ -40,7 +38,6 @@ beforeEach(async () => {
     ["EQ-042", { nombre: "Proyector", estado: "Disponible", categoria: "AUDIOVISUAL" }],
   ]);
 
-  // El teléfono descarga el inventario una vez con conexión (queda en caché).
   await data.getEquipos();
 });
 
@@ -100,7 +97,6 @@ describe("sincronización", () => {
     const status = await data.getSyncStatus(USER_ID);
     expect(status.conflicts).toBe(1);
     expect(status.conflictItems[0]).toMatchObject({ equipoId: "EQ-001", type: "update" });
-    // No se sobrescribe el cambio del otro dispositivo ni se registra historial.
     expect(mockDb.equipos.get("EQ-001")?.estado).toBe("Fuera de Servicio");
     expect(mockDb.historial).toHaveLength(0);
   });
@@ -129,7 +125,6 @@ describe("sincronización", () => {
     await flush();
     await data.syncPendingChanges(USER_ID);
 
-    // Se conserva el cambio remoto (marca) y se aplica el local (estado).
     expect(mockDb.equipos.get("EQ-001")).toMatchObject({ marca: "Dell", estado: "Prestado" });
     expect((await data.getSyncStatus(USER_ID)).pending).toBe(0);
   });

@@ -16,19 +16,15 @@ export interface InventarioValue {
   equipos: Equipo[];
   carpetas: Carpeta[];
   ubicaciones: Ubicaciones;
-  /** Primera carga (sin datos en el teléfono todavía). */
   cargando: boolean;
-  /** Refresco manual (deslizar hacia abajo). */
   refrescando: boolean;
   recargar: () => Promise<void>;
   refrescar: () => Promise<void>;
-  /** Vuelve a leer lo guardado en el teléfono (p. ej. al volver a una pantalla). */
   recargarLocal: () => Promise<void>;
 }
 
 const InventarioContext = createContext<InventarioValue | null>(null);
 
-// Reemplaza un equipo de la lista, lo agrega si es nuevo o lo quita si es null.
 function reemplazarEquipo(lista: Equipo[], id: string, equipo: Equipo | null): Equipo[] {
   if (!equipo) return lista.filter((item) => item.id !== id);
   return lista.some((item) => item.id === id)
@@ -36,9 +32,6 @@ function reemplazarEquipo(lista: Equipo[], id: string, equipo: Equipo | null): E
     : [...lista, equipo];
 }
 
-// Inventario en vivo, compartido por todas las pestañas: un solo canal en tiempo
-// real y una sola descarga, en lugar de una por pantalla. Muestra al instante lo
-// guardado en el teléfono, descarga de Supabase al conectar y aplica cada cambio.
 export function InventarioProvider({ children }: { children: ReactNode }) {
   const [equipos, setEquipos] = useState<Equipo[]>([]);
   const [carpetas, setCarpetas] = useState<Carpeta[]>([]);
@@ -62,7 +55,6 @@ export function InventarioProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  // Descarga completa desde Supabase (con respaldo en caché si no hay conexión).
   const recargar = useCallback(async () => {
     try {
       const [listaEquipos] = await Promise.all([getEquipos(), recargarCarpetas(), recargarUbicaciones()]);
@@ -74,7 +66,6 @@ export function InventarioProvider({ children }: { children: ReactNode }) {
     }
   }, [recargarCarpetas, recargarUbicaciones]);
 
-  // Deslizar hacia abajo: envía los cambios pendientes y vuelve a descargar.
   const refrescar = useCallback(async () => {
     setRefrescando(true);
     try {
@@ -85,7 +76,6 @@ export function InventarioProvider({ children }: { children: ReactNode }) {
     }
   }, [recargar]);
 
-  // Lectura instantánea desde el teléfono (caché + cambios pendientes), sin red.
   const recargarLocal = useCallback(
     () =>
       Promise.all([getEquiposLocal(), getCarpetasLocal(), getUbicacionesLocal()]).then(
@@ -93,7 +83,6 @@ export function InventarioProvider({ children }: { children: ReactNode }) {
           setEquipos(listaEquipos);
           setCarpetas(listaCarpetas);
           setUbicaciones(listaUbicaciones);
-          // Si ya hay datos guardados se muestran sin esperar a la red.
           if (listaEquipos.length > 0) setCargando(false);
         },
         (e) => console.log("Error cargando equipos locales:", e)
@@ -117,7 +106,6 @@ export function InventarioProvider({ children }: { children: ReactNode }) {
           if (active) void recargar();
         }
       })
-      // Las tablas de carpetas y edificios son pequeñas: ante cualquier cambio se vuelven a leer.
       .on("postgres_changes", { event: "*", schema: "public", table: "carpetas" }, () => {
         if (active) void recargarCarpetas();
       })
@@ -135,7 +123,6 @@ export function InventarioProvider({ children }: { children: ReactNode }) {
           if (active) void recargar();
         } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
           console.error("Error en cambios de inventario en tiempo real:", error);
-          // Sin tiempo real, al menos se descarga el inventario una vez.
           if (active) void recargar();
         }
       });

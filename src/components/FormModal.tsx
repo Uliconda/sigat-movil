@@ -25,7 +25,6 @@ interface FormModalProps {
   animationType?: "none" | "fade" | "slide";
 }
 
-// Modal con formulario corto: título, campos (children) y botones Cancelar / Confirmar.
 export function FormModal({
   visible,
   title,

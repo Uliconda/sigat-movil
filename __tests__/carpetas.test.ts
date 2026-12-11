@@ -54,7 +54,6 @@ const inventario = [
   { id: "EQ-001", nombre: "Laptop Dell", categoria: "Cómputo", subcategoria: "Laptops", subSubcategoria: "Dell" },
   { id: "EQ-002", nombre: "Laptop HP", categoria: "CÓMPUTO", subcategoria: "laptops", subSubcategoria: "HP" },
   { id: "EQ-003", nombre: "Proyector Epson", categoria: "Audiovisual" },
-  // Carpeta vacía: existe como plantilla y no cuenta como equipo.
   { id: "MOB-1", nombre: "Plantilla Sistema", categoria: "CÓMPUTO", subcategoria: "MONITORES", isTemplate: true },
 ];
 

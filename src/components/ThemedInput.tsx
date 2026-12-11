@@ -3,7 +3,6 @@ import { Text, TextInput, type TextInputProps } from "react-native";
 import { styles } from "../theme/styles";
 import { useTheme } from "../theme/useTheme";
 
-// Campo de texto con los colores del tema. Con editable={false} se ve deshabilitado.
 export function ThemedInput({ style, multiline, editable = true, ...props }: TextInputProps) {
   const { colors } = useTheme();
   return (
@@ -26,7 +25,6 @@ export function ThemedInput({ style, multiline, editable = true, ...props }: Tex
   );
 }
 
-// Etiqueta de campo de formulario.
 export function FieldLabel({ children }: { children: ReactNode }) {
   const { colors } = useTheme();
   return <Text style={[styles.inputLabel, { color: colors.text }]}>{children}</Text>;

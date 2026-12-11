@@ -13,7 +13,8 @@ import { deleteEquipo, getEquipo, updateEquipo } from "../services/supabaseData"
 import { styles } from "../theme/styles";
 import { useTheme } from "../theme/useTheme";
 import type { Equipo, StackParamList, Personal } from "../types";
-import { esAdministrativo } from "../utils/personal";
+import { esAdministrativo, formatearFecha } from "../utils/personal";
+import { fechaIngresoDe } from "../utils/fechaIngreso";
 import { describirUbicacion } from "../utils/ubicacion";
 
 type AccionMotivo = "BAJA" | "REACTIVAR";
@@ -34,7 +35,6 @@ interface AdminActionProps {
 
 const ORIGEN_APP = "Vía App Móvil 📱";
 
-// Configuración de las acciones que piden un motivo para el historial.
 const ACCIONES_MOTIVO = {
   BAJA: {
     titulo: "Dar de Baja Equipo",
@@ -81,16 +81,13 @@ export function DetailScreen({ route, navigation }: NativeStackScreenProps<Stack
   const [item, setItem] = useState<Equipo>(route.params.item);
   const [loading, setLoading] = useState(false);
 
-  // Modal de préstamo
   const [loanModalVisible, setLoanModalVisible] = useState(false);
   const [nombreAlumno, setNombreAlumno] = useState("");
   const [matriculaAlumno, setMatriculaAlumno] = useState("");
 
-  // Equipos administrativos: se asignan a alguien del Personal administrativo.
   const [personalModalVisible, setPersonalModalVisible] = useState(false);
   const [asignado, setAsignado] = useState<Personal | null>(null);
 
-  // Modal de motivo (baja / reactivación)
   const [reasonAction, setReasonAction] = useState<AccionMotivo | null>(null);
   const [reasonText, setReasonText] = useState("");
 
@@ -99,7 +96,6 @@ export function DetailScreen({ route, navigation }: NativeStackScreenProps<Stack
   const usuario = userData?.nombre || "Usuario Móvil";
   const administrativo = esAdministrativo(item);
 
-  // Datos de la persona que tiene el equipo (lista guardada en el teléfono).
   useEffect(() => {
     let active = true;
     if (!item.personal_id) {
@@ -114,7 +110,6 @@ export function DetailScreen({ route, navigation }: NativeStackScreenProps<Stack
     };
   }, [item.personal_id]);
 
-  // Si la pantalla recibe un equipo nuevo (p. ej. al volver de Editar), se usa ese.
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setItem(route.params.item);
@@ -307,6 +302,7 @@ export function DetailScreen({ route, navigation }: NativeStackScreenProps<Stack
           <Field label="ID / Código" value={item.id} />
           <Field label="Categoría" value={item.categoria || "General"} />
           <Field label="Ubicación" value={describirUbicacion(item) ?? "Sin edificio asignado"} />
+          <Field label="Fecha de ingreso" value={formatearFecha(fechaIngresoDe(item)) || "Sin registrar"} />
 
           <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 15 }}>
             <View style={{ flex: 1, paddingRight: 10 }}>
@@ -329,7 +325,6 @@ export function DetailScreen({ route, navigation }: NativeStackScreenProps<Stack
           />
           <Field label="Descripción" value={item.descripcion || "Sin descripción"} />
 
-          {/* Se muestra quién lo tiene, incluso si "No responde", para saber a quién cobrar. */}
           {(estado.isPrestado || estado.isNoResponde) && item.personal_id ? (
             <TouchableOpacity onPress={abrirPersonal} accessibilityRole="button" accessibilityLabel="Ver ficha del personal">
               <Field

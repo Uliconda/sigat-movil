@@ -18,7 +18,6 @@ import {
   validarFormulario,
 } from "../utils/personal";
 
-// Opción del selector para dejar el departamento vacío.
 const SIN_DEPARTAMENTO = "__sin_departamento__";
 
 export function PersonalFormScreen({ route, navigation }: NativeStackScreenProps<StackParamList, "PersonalForm">) {
@@ -28,8 +27,6 @@ export function PersonalFormScreen({ route, navigation }: NativeStackScreenProps
   const [guardando, setGuardando] = useState(false);
   const [departamentos, setDepartamentos] = useState<string[]>([]);
 
-  // Departamentos = subcategorías de ADMINISTRATIVOS. Primero lo guardado en el
-  // teléfono y luego, si hay conexión, las carpetas actualizadas del servidor.
   useEffect(() => {
     let active = true;
     void Promise.all([getCarpetasLocal(), getEquiposLocal()])

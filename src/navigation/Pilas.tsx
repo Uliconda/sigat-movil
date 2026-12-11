@@ -24,9 +24,6 @@ const opcionesPila: NativeStackNavigationOptions = {
   headerTitleStyle: { fontWeight: "bold" },
 };
 
-// Cada pestaña es una pila con su pantalla raíz (con botón de menú) y todas las
-// pantallas compartidas, para que un equipo o una persona se abra dentro de la
-// pestaña actual y "Atrás" regrese a donde estabas.
 function crearPila(raiz: keyof StackParamList, componente: ComponentType<never>, titulo: string) {
   return function Pila() {
     return (

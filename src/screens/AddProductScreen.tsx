@@ -18,7 +18,6 @@ export function AddProductScreen({ route, navigation }: NativeStackScreenProps<S
   const [idError, setIdError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  // Pide el ID a Supabase; el estado solo cambia cuando llega la respuesta.
   const cargarId = useCallback(
     () =>
       getNextEquipoId().then(
@@ -91,13 +90,13 @@ export function AddProductScreen({ route, navigation }: NativeStackScreenProps<S
     <ProductForm
       title="Nuevo Equipo"
       idValue={idQr}
-      // Desde un edificio, espacio o área, el equipo nuevo se propone ahí.
       initialValues={
         route.params?.edificio
           ? { edificio: route.params.edificio, espacio: route.params.espacio, area: route.params.area }
           : undefined
       }
       idNote={idNote}
+      esNuevo
       submitLabel="GUARDAR EQUIPO"
       loading={loading}
       canSubmit={idListo}

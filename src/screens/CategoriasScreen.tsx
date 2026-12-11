@@ -55,9 +55,6 @@ interface CarpetaEnEdicion {
   newName: string;
 }
 
-// Pestaña Categorías: carpetas Categoría › Subcategoría › Sección, con filtro
-// opcional por edificio. Con un edificio elegido solo se muestran las carpetas
-// que tienen equipos en él.
 export function CategoriasScreen() {
   const navigation = useNavigation<NavigationProp<StackParamList>>();
   const { userData } = useAuth();
@@ -68,23 +65,16 @@ export function CategoriasScreen() {
   const [edificioFiltro, setEdificioFiltro] = useState<string | null>(null);
   const opcionesEdificio = contarPorEdificio(todos, ubicaciones.edificios).filter((e) => e.cantidad > 0);
   const equipos = edificioFiltro ? todos.filter((e) => edificioDe(e) === edificioFiltro) : todos;
-  // Sin filtro se muestran también las carpetas vacías (para poder llenarlas).
   const vacias = <T,>(lista: T[]): T[] => (edificioFiltro ? [] : lista);
 
-  // --- Navegación por carpetas (3 niveles) ---
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [selectedSubcategory, setSelectedSubcategory] = useState<string | null>(null);
   const [selectedNivel3, setSelectedNivel3] = useState<string | null>(null);
 
-  // --- Modales ---
   const [itemToEdit, setItemToEdit] = useState<CarpetaEnEdicion | null>(null);
   const [creationTargetLevel, setCreationTargetLevel] = useState<NivelCreacion | null>(null);
   const [newFolderName, setNewFolderName] = useState("");
 
-  // ==========================================
-  // DATOS DE CADA NIVEL
-  // ==========================================
-  // Carpetas del servidor + las que usan los equipos (aunque aún no se sincronicen).
   const tree = buildInventoryTree(carpetas, todos);
 
   const listaCategorias = contarPorCarpeta(equipos, CAMPO.categoria, vacias(Object.keys(tree)));
@@ -99,9 +89,6 @@ export function CategoriasScreen() {
 
   const equiposFinales = sinPlantillas(equiposNivel3.filter(enCarpeta(CAMPO.seccion, selectedNivel3)));
 
-  // ==========================================
-  // EDICIÓN Y CREACIÓN DE CARPETAS
-  // ==========================================
   const handleLongPressMenu = (tipo: TipoCarpeta, nombreActual: string) => {
     if (!puedeAdministrar) return;
     Alert.alert("⚙️ Opciones", `¿Qué deseas hacer con la ${tipo} "${nombreActual}"?`, [
@@ -111,14 +98,12 @@ export function CategoriasScreen() {
     ]);
   };
 
-  // Ruta completa de una carpeta según su tipo y la navegación actual.
   const rutaDe = (tipo: TipoCarpeta, nombre: string): (string | null)[] => {
     if (tipo === TIPO.categoria) return [nombre];
     if (tipo === TIPO.subcategoria) return [selectedCategory, nombre];
     return [selectedCategory, selectedSubcategory, nombre];
   };
 
-  // Las operaciones de carpetas se hacen en el servidor; sin ID aún no se sincronizó.
   const idDeCarpeta = (ruta: (string | null)[]) => {
     const id = findCarpetaId(carpetas, ruta);
     if (!id) {
@@ -130,7 +115,6 @@ export function CategoriasScreen() {
     return id;
   };
 
-  // Ejecuta una operación de carpetas y recarga el inventario.
   const ejecutarCarpeta = async (operacion: () => Promise<unknown>, mensaje: string) => {
     try {
       await operacion();
@@ -195,9 +179,6 @@ export function CategoriasScreen() {
     if (ok) cerrarModalCreacion();
   };
 
-  // ==========================================
-  // RENDERERS
-  // ==========================================
   const renderEquipo: ListRenderItem<Equipo> = ({ item }) => (
     <EquipoCard item={item} onPress={() => navigation.navigate("Detalles", { item })} />
   );
@@ -217,7 +198,6 @@ export function CategoriasScreen() {
     );
   };
 
-  // Subcarpeta (subcategoría o sección). La carpeta "GENERAL" vacía no se muestra.
   const renderSubcarpeta = (
     item: ConteoCarpeta,
     icon: string,
@@ -237,12 +217,10 @@ export function CategoriasScreen() {
     );
   };
 
-  // Deslizar hacia abajo en cualquier lista sincroniza y vuelve a descargar.
   const refreshControl = (
     <RefreshControl refreshing={refrescando} onRefresh={refrescar} colors={[colors.primary]} tintColor={colors.primary} />
   );
 
-  // Mientras se descarga por primera vez se muestra la carga en lugar de "vacío".
   const vacioOCargando = (vacio: ReactElement) =>
     cargando ? <EmptyState loading title="Cargando inventario…" /> : vacio;
 
@@ -297,14 +275,12 @@ export function CategoriasScreen() {
     setSelectedNivel3(null);
   };
 
-  // Árbol de decisión: qué se muestra según la carpeta seleccionada.
   const renderContenido = () => {
     if (!selectedCategory) {
       return listaCarpetas("lista-cat-2col", listaCategorias, renderCategoria);
     }
 
     if (!tieneSubcategoriasReales) {
-      // Categoría sin subcarpetas: se muestran sus equipos directamente.
       return (
         <View style={{ flex: 1 }}>
           <LevelHeader backLabel="Volver a Categorías" onBack={volverACategorias} onCreate={crear("subcategoria")} />
@@ -324,7 +300,6 @@ export function CategoriasScreen() {
     }
 
     if (!tieneNivel3Real) {
-      // Subcategoría sin secciones: se muestran sus equipos directamente.
       return (
         <View style={{ flex: 1 }}>
           <LevelHeader backLabel={`Volver a ${selectedCategory}`} onBack={volverASubcategorias} onCreate={crear("nivel3")} />

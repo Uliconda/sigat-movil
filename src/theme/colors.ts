@@ -1,4 +1,3 @@
-// Colores de marca y de estado: iguales en modo claro y oscuro.
 export const BRAND = {
   primary: "#FF6F00",
   success: "#4CAF50",
@@ -11,7 +10,6 @@ export const BRAND = {
   white: "#FFFFFF",
 };
 
-// Paletas que cambian con el modo del sistema.
 export const PALETTES = {
   light: {
     background: "#F5F5F5",

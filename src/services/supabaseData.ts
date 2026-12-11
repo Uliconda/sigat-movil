@@ -32,7 +32,6 @@ import { supabase } from "./supabaseClient";
 type SyncListener = (status: SyncStatus) => void;
 type SyncResult = { result: "synced"; serverData?: undefined } | { result: "conflict"; serverData: Equipo | null };
 
-/** Error de PostgREST/Supabase (código de PostgreSQL o de PostgREST). */
 interface DbError {
   code?: string;
   message?: string;
@@ -103,7 +102,6 @@ async function writeQueue(userId: string, queue: QueueOperation[]) {
   notifyStatus();
 }
 
-// Ejecuta las modificaciones de la cola una por una, en orden.
 function serializeQueueMutation<T>(action: () => Promise<T>): Promise<T> {
   const mutation = queueMutation.then(action);
   queueMutation = mutation.catch(() => {});
@@ -149,14 +147,11 @@ export async function getEquipos(): Promise<Equipo[]> {
   return applyQueue(equipos, queue);
 }
 
-// Inventario desde el teléfono (caché + cambios pendientes), sin usar la red.
 export async function getEquiposLocal(): Promise<Equipo[]> {
   const userId = await getUserId();
   return applyQueue(await readCache(userId), await readQueue(userId));
 }
 
-// Consulta un solo equipo en Supabase en lugar de descargar todo el inventario.
-// Sin conexión usa la caché local. En ambos casos aplica los cambios pendientes.
 export async function getEquipo(id: string): Promise<Equipo | null> {
   const userId = await getUserId();
   const pending = (await readQueue(userId)).filter((operation) => operation.equipoId === id);
@@ -175,8 +170,6 @@ export async function getEquipo(id: string): Promise<Equipo | null> {
   return applyQueue(base, pending).find((equipo) => equipo.id === id) ?? null;
 }
 
-// Aplica un evento de Supabase Realtime a la caché local y devuelve el equipo
-// resultante (con cambios pendientes aplicados) o null si fue eliminado.
 export async function applyRemoteChange(
   eventType: "INSERT" | "UPDATE" | "DELETE",
   row: Partial<EquipoRow> | null | undefined
@@ -197,9 +190,6 @@ export async function applyRemoteChange(
   });
 }
 
-// Reserva el siguiente ID "EQ-XXX" en Supabase (función next_equipo_id), así dos
-// teléfonos nunca reciben el mismo número. Sin conexión calcula un ID local y lo
-// marca como provisional: si choca con otro, la sincronización lo reporta como conflicto.
 export async function getNextEquipoId(): Promise<{ id: string; provisional: boolean }> {
   try {
     const network = await NetInfo.fetch();
@@ -211,7 +201,6 @@ export async function getNextEquipoId(): Promise<{ id: string; provisional: bool
     if (isNetworkError(error)) {
       return { id: nextLocalEquipoId(await getEquiposLocal()), provisional: true };
     }
-    // La función aún no existe en la base: se usa el inventario remoto actualizado.
     if (errorCode(error) === "PGRST202" || errorCode(error) === "42883") {
       console.warn("Falta la función next_equipo_id en Supabase; se calcula el ID localmente.");
       return { id: nextLocalEquipoId(await getEquipos()), provisional: false };
@@ -220,11 +209,6 @@ export async function getNextEquipoId(): Promise<{ id: string; provisional: bool
   }
 }
 
-// ==========================================
-// CARPETAS (Categoría > Subcategoría > Sección)
-// ==========================================
-
-// La tabla aún no existe en la base (falta ejecutar el SQL actualizado).
 const isMissingTable = (error: unknown) => errorCode(error) === "PGRST205" || errorCode(error) === "42P01";
 
 export async function getCarpetasLocal(): Promise<Carpeta[]> {
@@ -232,7 +216,6 @@ export async function getCarpetasLocal(): Promise<Carpeta[]> {
   return readJson<Carpeta[]>(storageKey(userId, "carpetas"), []);
 }
 
-// Carpetas desde Supabase (con respaldo en caché si no hay conexión).
 export async function getCarpetas(): Promise<Carpeta[]> {
   const userId = await getUserId();
   try {
@@ -254,8 +237,6 @@ export async function getCarpetas(): Promise<Carpeta[]> {
 
 const SIN_CONEXION_CARPETAS = "Necesitas conexión para administrar carpetas.";
 
-// Crear, renombrar y eliminar carpetas cambian muchos equipos a la vez en el
-// servidor, así que requieren conexión.
 async function carpetaRpc<T>(nombreFuncion: string, params: Record<string, unknown>): Promise<T> {
   const network = await NetInfo.fetch();
   if (network.isConnected === false) throw new Error(SIN_CONEXION_CARPETAS);
@@ -276,19 +257,11 @@ export const renombrarCarpeta = (id: string, nombre: string) =>
 
 export const eliminarCarpeta = (id: string) => carpetaRpc<void>("eliminar_carpeta", { p_id: id });
 
-// ==========================================
-// UBICACIONES (Edificio > Espacio > Departamento / área)
-// ==========================================
-// El catálogo se administra en SIGAT Web; la app solo lo lee (y lo guarda para
-// usarlo sin conexión). Un espacio o área nuevos escritos en el formulario los
-// agrega el servidor al sincronizar el equipo.
-
 const SIN_UBICACIONES: Ubicaciones = { edificios: [], espacios: [], areas: [] };
 
 export async function getUbicacionesLocal(): Promise<Ubicaciones> {
   const userId = await getUserId();
   const guardadas = await readJson<Partial<Ubicaciones>>(storageKey(userId, "ubicaciones"), SIN_UBICACIONES);
-  // Las versiones anteriores guardaban el catálogo sin áreas.
   return { edificios: guardadas.edificios ?? [], espacios: guardadas.espacios ?? [], areas: guardadas.areas ?? [] };
 }
 
@@ -304,7 +277,6 @@ export async function getUbicaciones(): Promise<Ubicaciones> {
     ]);
     if (edificios.error) throw edificios.error;
     if (espacios.error) throw espacios.error;
-    // Sin la migración de áreas, el resto del catálogo sigue funcionando.
     if (areas.error && !isMissingTable(areas.error)) throw areas.error;
     if (areas.error) console.warn("Falta la tabla areas en Supabase (migración 20261119120000_areas.sql).");
     const ubicaciones: Ubicaciones = {
@@ -323,10 +295,6 @@ export async function getUbicaciones(): Promise<Ubicaciones> {
     return getUbicacionesLocal();
   }
 }
-
-// ==========================================
-// COLA DE CAMBIOS SIN CONEXIÓN
-// ==========================================
 
 type OperationFactory = (userId: string) => Promise<NewQueueOperation>;
 

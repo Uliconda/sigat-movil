@@ -21,7 +21,6 @@ import { styles } from "../theme/styles";
 import { useTheme } from "../theme/useTheme";
 import type { StackParamList } from "../types";
 
-// Opciones de condición física al recibir un equipo.
 const OPCIONES_CONDICION = [
   { value: CONDICIONES.BUEN_ESTADO, bg: "#e8f5e9", border: "#4caf50", text: "#1b5e20" },
   { value: CONDICIONES.ACEPTABLE, bg: "#fff8e1", border: "#ffb300", text: "#b78103", nota: "Falta poco para reemplazarlo" },
@@ -33,7 +32,6 @@ export function ScannerScreen({ route, navigation }: NativeStackScreenProps<Stac
   const { colors } = useTheme();
   const [permission, requestPermission] = useCameraPermissions();
   const [scanned, setScanned] = useState(false);
-  // Evita que la cámara siga activa cuando la pantalla no está visible.
   const isFocused = useIsFocused();
   const { returnMode, expectedId, mode } = route.params || {};
   const isProcessing = useRef(false);
@@ -42,7 +40,6 @@ export function ScannerScreen({ route, navigation }: NativeStackScreenProps<Stac
   const [tempEquipoData, setTempEquipoData] = useState<{ id: string; nombre: string } | null>(null);
   const [guardando, setGuardando] = useState(false);
 
-  // Sonido incluido en la app: funciona sin conexión y en iOS (que no reproduce .ogg).
   const player = useAudioPlayer(require("../../assets/sounds/beep.wav"));
 
   const playBeep = () => {
@@ -59,7 +56,6 @@ export function ScannerScreen({ route, navigation }: NativeStackScreenProps<Stac
     isProcessing.current = false;
   };
 
-  // Cada vez que la pantalla vuelve a estar activa, se liberan los candados.
   useEffect(() => {
     if (isFocused) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -137,7 +133,6 @@ export function ScannerScreen({ route, navigation }: NativeStackScreenProps<Stac
     }
   };
 
-  // Guarda la devolución con la condición física seleccionada.
   const procesarDevolucionConEstado = async (condicionFisica: string) => {
     if (!tempEquipoData) return;
     setGuardando(true);

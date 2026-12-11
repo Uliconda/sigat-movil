@@ -1,13 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
 import { TouchableOpacity } from "react-native";
 
-/** Cualquier navegador que pueda abrir el menú lateral. */
 export interface ConMenu {
   openDrawer?: () => void;
   getParent?: () => ConMenu | undefined;
 }
 
-// Busca el menú lateral subiendo por los navegadores padre (pila › pestañas › menú).
 function abrirMenu(navigation: ConMenu | undefined) {
   if (!navigation) return;
   if (navigation.openDrawer) navigation.openDrawer();

@@ -5,7 +5,6 @@ import { buildInventoryTree, normalizarTexto } from "./carpetas";
 
 export const CATEGORIA_ADMINISTRATIVOS = "ADMINISTRATIVOS";
 
-// Conducta respecto al uso del equipo (mismos valores que la restricción en Supabase).
 export const CONDUCTAS: readonly { value: Conducta; color: string; descripcion: string }[] = [
   { value: "Excelente", color: BRAND.success, descripcion: "Cuida el equipo y lo entrega a tiempo" },
   { value: "Buena", color: "#2E7D32", descripcion: "Uso adecuado, sin incidentes relevantes" },
@@ -16,8 +15,6 @@ export const CONDUCTAS: readonly { value: Conducta; color: string; descripcion: 
 export const colorConducta = (conducta?: string | null): string =>
   CONDUCTAS.find((c) => c.value === conducta)?.color ?? BRAND.neutral;
 
-// Departamentos válidos: las subcategorías de la categoría ADMINISTRATIVOS
-// (carpetas del servidor + las que ya usan los equipos), sin "GENERAL".
 export function departamentosAdministrativos(carpetas: Carpeta[], equipos: Partial<Equipo>[]): string[] {
   const subcategorias = buildInventoryTree(carpetas, equipos)[CATEGORIA_ADMINISTRATIVOS] ?? {};
   return Object.keys(subcategorias)
@@ -28,25 +25,21 @@ export function departamentosAdministrativos(carpetas: Carpeta[], equipos: Parti
 export const esAdministrativo = (equipo: Pick<Equipo, "categoria">): boolean =>
   String(equipo.categoria ?? "").trim().toUpperCase() === CATEGORIA_ADMINISTRATIVOS;
 
-// Fecha local de hoy en formato AAAA-MM-DD.
 export function hoyISO(ahora = new Date()): string {
   const mes = String(ahora.getMonth() + 1).padStart(2, "0");
   const dia = String(ahora.getDate()).padStart(2, "0");
   return `${ahora.getFullYear()}-${mes}-${dia}`;
 }
 
-// Sigue laborando si no tiene fecha de término o si es hoy o posterior.
 export const estaActivo = (persona: Pick<Personal, "fecha_termino">, hoy = hoyISO()): boolean =>
   !persona.fecha_termino || persona.fecha_termino >= hoy;
 
-// "2026-03-15" → "15/03/2026".
 export function formatearFecha(iso?: string | null): string {
   if (!iso) return "";
   const [anio, mes, dia] = iso.slice(0, 10).split("-");
   return anio && mes && dia ? `${dia}/${mes}/${anio}` : iso;
 }
 
-// Fecha y hora legibles de un timestamp ISO.
 export function formatearFechaHora(iso?: string | null): string {
   if (!iso) return "";
   const fecha = new Date(iso);
@@ -55,10 +48,6 @@ export function formatearFechaHora(iso?: string | null): string {
   return `${formatearFecha(hoyISO(fecha))} ${hora}`;
 }
 
-/**
- * Convierte lo que escribe el usuario ("15/03/2026", "15-3-2026") a "2026-03-15".
- * Vacío → null. Fecha inexistente → undefined.
- */
 export function leerFecha(texto: string): string | null | undefined {
   const limpio = texto.trim();
   if (!limpio) return null;
@@ -70,8 +59,6 @@ export function leerFecha(texto: string): string | null | undefined {
   return hoyISO(fecha);
 }
 
-// Agrega las diagonales mientras se escribe: "15032026" → "15/03/2026".
-// Al borrar no deja una diagonal colgando ("15/" → "15").
 export function mascaraFecha(texto: string): string {
   const digitos = texto.replace(/\D/g, "").slice(0, 8);
   if (digitos.length <= 2) return digitos;
@@ -97,7 +84,6 @@ export const formularioDesde = (persona?: Personal | null): FormularioPersonal =
   conductaNotas: persona?.conducta_notas ?? "",
 });
 
-// Valida el formulario y lo convierte a los campos de la tabla.
 export function validarFormulario(form: FormularioPersonal): { ok: true; datos: PersonalInput } | { ok: false; error: string } {
   const nombre = form.nombre.trim().replace(/\s+/g, " ");
   if (!nombre) return { ok: false, error: "Escribe el nombre de la persona." };
@@ -123,8 +109,6 @@ export function validarFormulario(form: FormularioPersonal): { ok: true; datos: 
   };
 }
 
-// Busca por nombre o departamento, sin distinguir mayúsculas ni acentos.
-// Todas las palabras deben coincidir. Ordena alfabéticamente.
 export function buscarPersonal<T extends Pick<Personal, "nombre" | "departamento">>(lista: T[], texto: string): T[] {
   const palabras = normalizarTexto(texto).split(/\s+/).filter(Boolean);
   return lista
@@ -135,14 +119,11 @@ export function buscarPersonal<T extends Pick<Personal, "nombre" | "departamento
     .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
 }
 
-// Equipos que la persona tiene ahora (según el inventario, también sin conexión).
 export const equiposDePersona = (equipos: Equipo[], personalId: string): Equipo[] =>
   equipos.filter((equipo) => equipo.personal_id === personalId);
 
 export const SIN_DEPARTAMENTO = "Sin departamento";
 
-// Agrupa por departamento (alfabético, "Sin departamento" al final) y dentro
-// de cada uno por nombre.
 export function agruparPorDepartamento<T extends Pick<Personal, "nombre" | "departamento">>(
   lista: T[]
 ): { titulo: string; data: T[] }[] {

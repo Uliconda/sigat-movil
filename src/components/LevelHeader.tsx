@@ -6,11 +6,9 @@ import { useTheme } from "../theme/useTheme";
 interface LevelHeaderProps {
   backLabel: string;
   onBack: () => void;
-  /** Si se omite, no se muestra el botón de crear carpeta. */
   onCreate?: () => void;
 }
 
-// Encabezado de cada nivel del inventario: botón "Volver" y, opcionalmente, crear carpeta.
 export function LevelHeader({ backLabel, onBack, onCreate }: LevelHeaderProps) {
   const { colors } = useTheme();
   return (

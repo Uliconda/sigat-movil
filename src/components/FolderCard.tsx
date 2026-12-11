@@ -6,14 +6,12 @@ interface FolderCardProps {
   nombre: string;
   cantidad: number;
   icon: string;
-  /** Color del círculo del ícono. */
   color: string;
   borderColor?: string;
   onPress: () => void;
   onLongPress?: () => void;
 }
 
-// Tarjeta de carpeta (categoría, subcategoría o sección) con su conteo de equipos.
 export function FolderCard({ nombre, cantidad, icon, color, borderColor, onPress, onLongPress }: FolderCardProps) {
   const { colors } = useTheme();
   return (

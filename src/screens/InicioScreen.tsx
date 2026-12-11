@@ -34,8 +34,6 @@ const COLOR_ESTADO: Record<FiltroEstado, string> = {
   fuera: BRAND.neutral,
 };
 
-// Inicio: buscar un equipo (por texto o escaneando), ver todos y conteos rápidos
-// del inventario. Los conteos se calculan en el teléfono, sin generar archivos.
 export function InicioScreen({ navigation }: NativeStackScreenProps<StackParamList, "Inicio">) {
   const { userData } = useAuth();
   const { colors } = useTheme();

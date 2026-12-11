@@ -1,7 +1,6 @@
 import { CATEGORIA_GENERAL, normalizarCarpeta } from "../constants/categorias";
 import type { Carpeta, CategoryTree, Equipo } from "../types";
 
-// Campo de cada nivel de carpetas en un equipo.
 export const CAMPO_CARPETA = {
   categoria: "categoria",
   subcategoria: "subcategoria",
@@ -17,15 +16,11 @@ export interface ConteoCarpeta {
 
 type EquipoParaCarpetas = Pick<Equipo, "id" | "nombre" | "isTemplate" | CampoCarpeta>;
 
-// Campos en los que busca el inventario, además del nombre y el ID.
 const CAMPOS_BUSQUEDA = ["nombre", "id", "marca", "no_serie", "alumno_nombre", "alumno_matricula", "poseedor_actual"] as const;
 
-// Minúsculas y sin acentos, para que "camara" encuentre "Cámara".
 export const normalizarTexto = (texto: unknown): string =>
   String(texto ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
-// Cuenta equipos reales por carpeta. `carpetasVacias` agrega carpetas que existen
-// aunque no tengan equipos (vienen de la tabla carpetas o de plantillas antiguas).
 export function contarPorCarpeta(
   equipos: Partial<EquipoParaCarpetas>[],
   campo: CampoCarpeta,
@@ -51,13 +46,9 @@ export const enCarpeta = (campo: CampoCarpeta, nombre: string | null) => (equipo
 export const sinPlantillas = <T extends { isTemplate?: boolean }>(equipos: T[]): T[] =>
   equipos.filter((equipo) => !equipo.isTemplate);
 
-// ¿Hay alguna carpeta distinta de "GENERAL"?
 export const tieneCarpetasReales = (lista: ConteoCarpeta[]): boolean =>
   lista.some((carpeta) => carpeta.nombre !== CATEGORIA_GENERAL);
 
-// Busca por nombre, ID, marca, número de serie o quién tiene el equipo, sin
-// distinguir mayúsculas ni acentos. Todas las palabras deben coincidir
-// ("laptop dell" encuentra "Laptop Dell Latitude"). Excluye plantillas.
 export function buscarEquipos<T extends Partial<EquipoParaCarpetas> & Record<string, unknown>>(
   equipos: T[],
   texto: string
@@ -69,7 +60,6 @@ export function buscarEquipos<T extends Partial<EquipoParaCarpetas> & Record<str
   });
 }
 
-// Árbol Categoría > Subcategoría > [Secciones] a partir de la tabla carpetas.
 export function buildCarpetasTree(carpetas: Carpeta[]): CategoryTree {
   const porId = new Map(carpetas.map((carpeta) => [carpeta.id, carpeta]));
   const tree: CategoryTree = {};
@@ -98,7 +88,6 @@ export function buildCarpetasTree(carpetas: Carpeta[]): CategoryTree {
   return tree;
 }
 
-// Une varios árboles de carpetas sin repetir nombres.
 export function mergeTrees(...trees: CategoryTree[]): CategoryTree {
   const result: CategoryTree = {};
   trees.forEach((tree) => {
@@ -112,7 +101,6 @@ export function mergeTrees(...trees: CategoryTree[]): CategoryTree {
   return result;
 }
 
-// Busca el ID de una carpeta por su ruta, p. ej. ["CÓMPUTO", "LAPTOPS"].
 export function findCarpetaId(carpetas: Carpeta[], ruta: (string | null)[]): string | null {
   let parentId: string | null = null;
   let encontrada: Carpeta | undefined;
@@ -126,7 +114,6 @@ export function findCarpetaId(carpetas: Carpeta[], ruta: (string | null)[]): str
   return encontrada?.id ?? null;
 }
 
-// Construye el árbol Categoría > Subcategoría > [Secciones] a partir del inventario.
 export function buildCategoryTree(equipos: Partial<EquipoParaCarpetas>[]): CategoryTree {
   const tree: Record<string, Record<string, Set<string>>> = {};
   equipos.forEach((equipo) => {
@@ -146,8 +133,6 @@ export function buildCategoryTree(equipos: Partial<EquipoParaCarpetas>[]): Categ
   );
 }
 
-// Árbol completo: carpetas del servidor + las que usan los equipos (incluye
-// equipos creados sin conexión que aún no se sincronizan).
 export function buildInventoryTree(carpetas: Carpeta[], equipos: Partial<EquipoParaCarpetas>[]): CategoryTree {
   return mergeTrees(buildCarpetasTree(carpetas), buildCategoryTree(equipos));
 }

@@ -14,7 +14,6 @@ interface Estadisticas {
   prestados: number;
 }
 
-// Cifras reales del inventario guardado en el teléfono (no requiere conexión).
 function useEstadisticas(): Estadisticas | null {
   const [estadisticas, setEstadisticas] = useState<Estadisticas | null>(null);
   useEffect(() => {

@@ -32,7 +32,6 @@ export function PersonalDetailScreen({ route, navigation }: NativeStackScreenPro
   const { personalId } = route.params;
   const { userData } = useAuth();
   const { colors } = useTheme();
-  // undefined = cargando; null = no existe.
   const [persona, setPersona] = useState<Personal | null | undefined>(undefined);
   const [equipos, setEquipos] = useState<Equipo[]>([]);
   const [historial, setHistorial] = useState<Asignacion[] | null>(null);
@@ -67,7 +66,6 @@ export function PersonalDetailScreen({ route, navigation }: NativeStackScreenPro
     await cargar().finally(() => setRefrescando(false));
   };
 
-  // Abre el equipo en el inventario (otra sección del menú).
   const abrirEquipo = (equipo: Equipo) =>
     navigation.navigate("Detalles", { item: equipo });
 

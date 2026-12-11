@@ -1,8 +1,5 @@
 import { BRAND } from "../theme/colors";
 
-// Mismo formato que escribe SIGAT Web, para que ambos sistemas cuenten igual.
-// Al comparar siempre se normaliza a mayúsculas, porque hay datos históricos
-// guardados como "PRESTADO" o "DISPONIBLE".
 export const ESTADOS = {
   DISPONIBLE: "Disponible",
   PRESTADO: "Prestado",
@@ -26,9 +23,7 @@ export interface EstadoInfo {
   isPrestado: boolean;
   isNoResponde: boolean;
   isFueraDeServicio: boolean;
-  /** Solo se presta lo que está libre y en servicio. */
   canPrestar: boolean;
-  /** Se devuelve (o recupera) lo que alguien tiene en su poder. */
   canDevolver: boolean;
 }
 
@@ -41,7 +36,6 @@ export interface CondicionInfo {
 const normalizar = (texto?: string | null) => (texto ? String(texto).toUpperCase() : "");
 const es = (estado: string | null | undefined, valor: string) => normalizar(estado) === normalizar(valor);
 
-// Información derivada del estado de un equipo: color y reglas de negocio.
 export function getEstadoInfo(estado?: string | null): EstadoInfo {
   const isNoResponde = es(estado, ESTADOS.NO_RESPONDE);
   const isPrestado = es(estado, ESTADOS.PRESTADO) || es(estado, ESTADOS.SIN_ENTREGAR);
@@ -65,7 +59,6 @@ export function getEstadoInfo(estado?: string | null): EstadoInfo {
   };
 }
 
-// Color y nota de la condición física registrada en la última devolución.
 export function getCondicionInfo(condicion?: string | null): CondicionInfo {
   const label = condicion || CONDICIONES.BUEN_ESTADO;
   if (label === CONDICIONES.ACEPTABLE) {
