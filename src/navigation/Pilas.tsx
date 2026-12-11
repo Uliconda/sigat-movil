@@ -10,6 +10,7 @@ import { EditProductScreen } from "../screens/EditProductScreen";
 import { EquipoListScreen } from "../screens/EquipoListScreen";
 import { InicioScreen } from "../screens/InicioScreen";
 import { PersonalDetailScreen } from "../screens/PersonalDetailScreen";
+import { HistorialEquipoScreen } from "../screens/HistorialEquipoScreen";
 import { PersonalFormScreen } from "../screens/PersonalFormScreen";
 import { PersonalListScreen } from "../screens/PersonalListScreen";
 import { ScannerScreen } from "../screens/ScannerScreen";
@@ -40,6 +41,7 @@ function crearPila(raiz: keyof StackParamList, componente: ComponentType<never>,
           <Stack.Screen name="Edificio" component={EdificioScreen} options={({ route }) => ({ title: route.params.edificio })} />
           <Stack.Screen name="Listado" component={EquipoListScreen} options={({ route }) => ({ title: route.params?.titulo ?? "Equipos" })} />
           <Stack.Screen name="Detalles" component={DetailScreen} options={{ title: "Detalle del Equipo" }} />
+          <Stack.Screen name="HistorialEquipo" component={HistorialEquipoScreen} options={{ title: "Historial del equipo" }} />
           <Stack.Screen name="AddProduct" component={AddProductScreen} options={{ title: "Agregar Equipo" }} />
           <Stack.Screen name="EditProduct" component={EditProductScreen} options={{ title: "Editar Equipo" }} />
           <Stack.Screen name="Scanner" component={ScannerScreen} options={{ headerShown: false }} />

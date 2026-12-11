@@ -204,6 +204,7 @@ export type StackParamList = {
   EditProduct: { item: Equipo };
   Scanner: { returnMode?: boolean; expectedId?: string; mode?: "add" } | undefined;
   PersonalDetalle: { personalId: string };
+  HistorialEquipo: { equipoId: string; nombre?: string };
   PersonalForm: { personalId?: string } | undefined;
 };
 
@@ -218,3 +219,19 @@ export type DrawerParamList = {
   Tabs: NavigatorScreenParams<TabParamList> | undefined;
   About: undefined;
 };
+
+export type TipoMovimiento = "prestamo" | "devolucion" | "estado" | "ubicacion" | "mantenimiento";
+
+export interface MovimientoEquipo {
+  id: string;
+  equipo_id: string;
+  equipo_nombre: string | null;
+  tipo: TipoMovimiento;
+  antes: Record<string, string | null> | null;
+  despues: Record<string, string | null> | null;
+  detalle: string | null;
+  realizado_por_nombre: string | null;
+  fecha_evento: string;
+  fecha_registro: string;
+  origen: "sistema" | "heredado";
+}

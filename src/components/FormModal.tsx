@@ -22,6 +22,8 @@ interface FormModalProps {
   onConfirm: () => void;
   onCancel: () => void;
   loading?: boolean;
+  /** Deshabilita el botón de confirmar (p. ej. mientras falta aceptar una condición). */
+  confirmDisabled?: boolean;
   animationType?: "none" | "fade" | "slide";
 }
 
@@ -35,6 +37,7 @@ export function FormModal({
   onConfirm,
   onCancel,
   loading = false,
+  confirmDisabled = false,
   animationType = "fade",
 }: FormModalProps) {
   const { colors } = useTheme();
@@ -66,9 +69,10 @@ export function FormModal({
                 <Text style={styles.textStyle}>Cancelar</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[styles.modalButton, { backgroundColor: confirmColor ?? colors.primary }]}
+                style={[styles.modalButton, { backgroundColor: confirmDisabled ? colors.disabled : confirmColor ?? colors.primary }]}
                 onPress={onConfirm}
-                disabled={loading}
+                disabled={loading || confirmDisabled}
+                accessibilityState={{ disabled: loading || confirmDisabled }}
               >
                 {loading ? <ActivityIndicator color="white" /> : <Text style={styles.textStyle}>{confirmLabel}</Text>}
               </TouchableOpacity>
