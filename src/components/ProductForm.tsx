@@ -1,4 +1,5 @@
-import { type ReactNode, useState } from "react";
+import { Ionicons } from "@expo/vector-icons";
+import { type ComponentProps, type ReactNode, useState } from "react";
 import { ActivityIndicator, Alert, Text, TouchableOpacity, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import { getCategoriaConfig, normalizarCarpeta, OPCION_OTRA } from "../constants/categorias";
@@ -11,8 +12,9 @@ import { LabeledInput, FieldLabel, ThemedInput } from "./ThemedInput";
 import { type PickerItem, ThemedPicker } from "./ThemedPicker";
 import type { EquipoData } from "../types";
 import { normalizarUbicacion, ubicacionParaGuardar } from "../utils/ubicacion";
+import { fechaIngresoDe } from "../utils/fechaIngreso";
+import { formatearFecha, hoyISO, leerFecha, mascaraFecha } from "../utils/personal";
 
-/** Datos que entrega el formulario al guardar (carpetas ya normalizadas). */
 export type ProductFormValues = {
   nombre: string;
   marca: string;
@@ -25,15 +27,16 @@ export type ProductFormValues = {
   espacio: string | null;
   area: string | null;
   condicion_fisica?: string;
+  fecha_ingreso?: string;
 };
 
 interface ProductFormProps {
   title: string;
   idValue: string;
-  /** Aviso debajo del ID (p. ej. "ID provisional"). */
   idNote?: ReactNode;
   initialValues?: Partial<EquipoData>;
   showCondicion?: boolean;
+  esNuevo?: boolean;
   submitLabel: string;
   loading?: boolean;
   canSubmit?: boolean;
@@ -48,35 +51,54 @@ const CONDICION_ITEMS: PickerItem[] = [
 
 const carpetaInicial = (valor?: string): string | null => (valor ? normalizarCarpeta(valor) : null);
 
-// Valores especiales de los selectores de ubicación.
 const NINGUNO = "__ninguno";
 const OTRO_ESPACIO = "__otro";
 const OTRA_AREA = "__otra_area";
 
-// El valor guardado en el equipo aunque aún no esté en el catálogo descargado
-// (p. ej. se escribió sin conexión), para que el selector lo siga mostrando.
 function conValorActual(catalogo: { nombre: string }[], valor: string, icono: string): PickerItem[] {
   if (valor === NINGUNO || valor === OTRO_ESPACIO || valor === OTRA_AREA) return [];
   return catalogo.some((c) => c.nombre === valor) ? [] : [{ label: `${icono} ${valor}`, value: valor }];
 }
 
 function withOtra(items: PickerItem[], label: string): PickerItem[] {
-  return [...items, { label, value: OPCION_OTRA }];
+  return [...items, { label, value: OPCION_OTRA, action: true }];
 }
 
-// Valor final de un nivel: la opción elegida, el nombre nuevo escrito, o "GENERAL".
 function resolverCarpeta(seleccion: string | null, nuevoNombre: string): string {
   if (seleccion === OPCION_OTRA) return nuevoNombre.trim() ? normalizarCarpeta(nuevoNombre) : "";
   return normalizarCarpeta(seleccion);
 }
 
-// Formulario compartido por "Agregar equipo" y "Editar equipo".
+function SectionHeader({ icon, title }: { icon: ComponentProps<typeof Ionicons>["name"]; title: string }) {
+  const { colors } = useTheme();
+  return (
+    <View
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 8,
+        marginTop: 10,
+        marginBottom: 12,
+        paddingBottom: 8,
+        borderBottomWidth: 1,
+        borderBottomColor: colors.divider,
+      }}
+    >
+      <Ionicons name={icon} size={18} color={colors.primary} />
+      <Text style={{ fontSize: 13, fontWeight: "bold", letterSpacing: 0.5, textTransform: "uppercase", color: colors.primary }}>
+        {title}
+      </Text>
+    </View>
+  );
+}
+
 export function ProductForm({
   title,
   idValue,
   idNote,
   initialValues = {},
   showCondicion = false,
+  esNuevo = false,
   submitLabel,
   loading = false,
   canSubmit = true,
@@ -99,6 +121,9 @@ export function ProductForm({
   const [nuevaSubcategoria, setNuevaSubcategoria] = useState("");
   const [nuevaNivel3, setNuevaNivel3] = useState("");
 
+  const [ingresoHoy, setIngresoHoy] = useState(esNuevo);
+  const [fechaIngreso, setFechaIngreso] = useState(formatearFecha(fechaIngresoDe(initialValues)));
+
   const inicial = ubicacionParaGuardar(initialValues.edificio, initialValues.espacio, initialValues.area);
   const [edificio, setEdificio] = useState<string>(inicial.edificio ?? NINGUNO);
   const [espacio, setEspacio] = useState<string>(inicial.espacio ?? NINGUNO);
@@ -106,7 +131,6 @@ export function ProductForm({
   const [area, setArea] = useState<string>(inicial.area ?? NINGUNO);
   const [nuevaArea, setNuevaArea] = useState("");
 
-  // --- Opciones de cada nivel, derivadas del árbol de carpetas ---
   const catItems = withOtra(
     Object.keys(tree).sort().map((cat) => ({ label: `${getCategoriaConfig(cat).icon} ${cat}`, value: cat })),
     "➕ Agregar otra categoría..."
@@ -116,8 +140,6 @@ export function ProductForm({
   const n3s = categoria && subcategoria && subcategoria !== OPCION_OTRA ? tree[categoria]?.[subcategoria] ?? [] : [];
   const nivel3Items = withOtra(n3s.map((n3) => ({ label: `📂 ${n3}`, value: n3 })), "➕ Agregar nueva sección...");
 
-  // --- Ubicación: el edificio sale del catálogo (se administra en SIGAT Web);
-  // el espacio y el área pueden ser nuevos: el servidor los agrega al sincronizar. ---
   const edificioItems: PickerItem[] = [
     { label: "— Sin edificio —", value: NINGUNO },
     ...[...ubicaciones.edificios]
@@ -132,9 +154,8 @@ export function ProductForm({
       .sort((a, b) => a.nombre.localeCompare(b.nombre, "es", { numeric: true }))
       .map((e) => ({ label: `🚪 ${e.nombre}`, value: e.nombre })),
     ...conValorActual(espaciosDelEdificio, espacio, "🚪"),
-    { label: "➕ Agregar otro espacio...", value: OTRO_ESPACIO },
+    { label: "➕ Agregar otro espacio...", value: OTRO_ESPACIO, action: true },
   ];
-  // Un espacio nuevo (escrito aquí) todavía no tiene áreas en el catálogo.
   const espacioId = espaciosDelEdificio.find((e) => e.nombre === espacio)?.id;
   const areasDelEspacio = ubicaciones.areas.filter((a) => a.espacio_id === espacioId);
   const areaItems: PickerItem[] = [
@@ -143,7 +164,7 @@ export function ProductForm({
       .sort((a, b) => a.nombre.localeCompare(b.nombre, "es", { numeric: true }))
       .map((a) => ({ label: `🗂️ ${a.nombre}`, value: a.nombre })),
     ...conValorActual(areasDelEspacio, area, "🗂️"),
-    { label: "➕ Agregar otro departamento o área...", value: OTRA_AREA },
+    { label: "➕ Agregar otro departamento o área...", value: OTRA_AREA, action: true },
   ];
   const cambiarEspacio = (value: string | null) => {
     setEspacio(value ?? NINGUNO);
@@ -156,7 +177,6 @@ export function ProductForm({
     cambiarEspacio(NINGUNO);
   };
 
-  // Al cambiar un nivel, los niveles inferiores dejan de ser válidos.
   const cambiarCategoria = (value: string | null) => {
     setCategoria(value);
     setSubcategoria(null);
@@ -192,8 +212,24 @@ export function ProductForm({
       Alert.alert("Error", "Escribe el nombre del nuevo departamento o área.");
       return;
     }
+    const hoy = hoyISO();
+    let ingreso: string | null | undefined = ingresoHoy ? hoy : leerFecha(fechaIngreso);
+    if (ingreso === undefined) {
+      Alert.alert("Error", "La fecha de ingreso debe tener el formato DD/MM/AAAA.");
+      return;
+    }
+    if (ingreso && ingreso > hoy) {
+      Alert.alert("Error", "La fecha de ingreso no puede ser posterior a hoy.");
+      return;
+    }
+    if (!ingreso && esNuevo) {
+      Alert.alert("Error", "Escribe la fecha de ingreso o marca \"Ingresó hoy\".");
+      return;
+    }
+    if (!ingreso) ingreso = undefined;
     onSubmit({
       ...valores,
+      ...(ingreso && { fecha_ingreso: ingreso }),
       ...ubicacionParaGuardar(
         edificio === NINGUNO ? null : edificio,
         espacio === OTRO_ESPACIO ? nuevoEspacio : espacio === NINGUNO ? null : espacio,
@@ -223,9 +259,39 @@ export function ProductForm({
         <ThemedInput value={idValue} editable={false} style={idNote ? { marginBottom: 5 } : null} />
         {idNote ? <View style={{ marginBottom: 15 }}>{idNote}</View> : null}
 
+        <SectionHeader icon="cube-outline" title="Datos del equipo" />
+
         <LabeledInput label="Nombre del Artículo:" value={nombre} onChangeText={setNombre} />
         <LabeledInput label="Marca:" value={marca} onChangeText={setMarca} />
         <LabeledInput label="Número de Serie:" value={noSerie} onChangeText={setNoSerie} autoCapitalize="characters" />
+
+        <SectionHeader icon="calendar-outline" title="Fecha de ingreso" />
+
+        {esNuevo && (
+          <TouchableOpacity
+            onPress={() => setIngresoHoy(!ingresoHoy)}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: ingresoHoy }}
+            style={{ flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 15 }}
+          >
+            <Ionicons name={ingresoHoy ? "checkbox" : "square-outline"} size={24} color={colors.primary} />
+            <Text style={{ color: colors.text, fontSize: 16 }}>
+              Ingresó hoy <Text style={{ color: colors.subText }}>({formatearFecha(hoyISO())})</Text>
+            </Text>
+          </TouchableOpacity>
+        )}
+        {!ingresoHoy && (
+          <LabeledInput
+            label="¿Cuándo ingresó el equipo? (DD/MM/AAAA)"
+            placeholder="Ej. 15/08/2026"
+            value={fechaIngreso}
+            onChangeText={(v) => setFechaIngreso(mascaraFecha(v))}
+            keyboardType="number-pad"
+            maxLength={10}
+          />
+        )}
+
+        <SectionHeader icon="pricetags-outline" title="Clasificación" />
 
         <FieldLabel>Categoría:</FieldLabel>
         <ThemedPicker
@@ -247,6 +313,7 @@ export function ProductForm({
           placeholder="Selecciona una subcategoría"
           modalTitle="Subcategorías"
           disabled={!categoria}
+          disabledHint="Elige primero una categoría"
         />
         {subcategoria === OPCION_OTRA && (
           <ThemedInput placeholder="Escribe la nueva subcategoría" value={nuevaSubcategoria} onChangeText={setNuevaSubcategoria} />
@@ -260,10 +327,13 @@ export function ProductForm({
           placeholder="Selecciona una sección"
           modalTitle="Secciones"
           disabled={!subcategoria}
+          disabledHint="Elige primero una subcategoría"
         />
         {nivel3 === OPCION_OTRA && (
           <ThemedInput placeholder="Ej. Laptops, Impresoras..." value={nuevaNivel3} onChangeText={setNuevaNivel3} />
         )}
+
+        <SectionHeader icon="location-outline" title="Ubicación" />
 
         <FieldLabel>Edificio:</FieldLabel>
         <ThemedPicker value={edificio} items={edificioItems} onChange={cambiarEdificio} modalTitle="Edificios" />
@@ -280,6 +350,7 @@ export function ProductForm({
           onChange={cambiarEspacio}
           modalTitle="Espacios"
           disabled={edificio === NINGUNO}
+          disabledHint="Elige primero un edificio"
         />
         {espacio === OTRO_ESPACIO && (
           <ThemedInput placeholder="Ej. Aula 3, Laboratorio de Redes..." value={nuevoEspacio} onChangeText={setNuevoEspacio} />
@@ -292,6 +363,7 @@ export function ProductForm({
           onChange={(value) => setArea(value ?? NINGUNO)}
           modalTitle="Departamentos / áreas"
           disabled={espacio === NINGUNO}
+          disabledHint="Elige primero un espacio"
         />
         {area === OTRA_AREA && (
           <ThemedInput placeholder="Ej. Contabilidad, Dirección, Sistemas..." value={nuevaArea} onChangeText={setNuevaArea} />
@@ -299,6 +371,7 @@ export function ProductForm({
 
         {showCondicion && (
           <>
+            <SectionHeader icon="pulse-outline" title="Estado" />
             <FieldLabel>Condición Física:</FieldLabel>
             <ThemedPicker
               value={condicion}
@@ -309,6 +382,7 @@ export function ProductForm({
           </>
         )}
 
+        <View style={{ height: 10 }} />
         <LabeledInput label="Descripción Breve:" value={descripcion} onChangeText={setDescripcion} multiline />
 
         <TouchableOpacity

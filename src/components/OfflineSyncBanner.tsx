@@ -12,13 +12,8 @@ import type { SyncStatus } from "../types";
 
 const mensajeDeError = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-// Separación sobre el botón flotante "+" (bottom 20 + alto 60 + margen) y la
-// barra de pestañas (~56).
 const ESPACIO_SOBRE_FAB = 152;
 
-// Píldora flotante que informa cambios pendientes, falta de conexión o conflictos.
-// Respeta el área segura para no quedar bajo la barra de estado ni el indicador de inicio.
-// Se puede minimizar a una pestaña en el borde derecho para no tapar botones de la pantalla.
 export function OfflineSyncBanner({ userId }: { userId: string }) {
   const insets = useSafeAreaInsets();
   const [status, setStatus] = useState<SyncStatus>({
@@ -32,7 +27,6 @@ export function OfflineSyncBanner({ userId }: { userId: string }) {
   const [minimizado, setMinimizado] = useState(false);
   const [anim] = useState(() => new Animated.Value(0));
 
-  // Un conflicto nuevo requiere atención: vuelve a mostrar la píldora completa.
   useEffect(() => {
     let conflictosPrevios = 0;
     return subscribeSyncStatus((nuevo) => {
@@ -42,7 +36,6 @@ export function OfflineSyncBanner({ userId }: { userId: string }) {
     });
   }, []);
 
-  // Anima la entrada al aparecer y en cada cambio entre píldora y pestaña.
   useEffect(() => {
     if (!visible) {
       anim.setValue(0);
@@ -114,7 +107,6 @@ export function OfflineSyncBanner({ userId }: { userId: string }) {
     }
   };
 
-  // Estado visual: color de acento, icono, título y detalle.
   const estado = !status.online
     ? {
         color: BRAND.warning,
@@ -241,7 +233,6 @@ const styles = StyleSheet.create({
     marginHorizontal: 10,
   },
   botonMinimizar: { width: 28, height: 32, alignItems: "center", justifyContent: "center" },
-  // Pestaña pegada al borde derecho: solo las esquinas izquierdas redondeadas.
   pestana: {
     flexDirection: "row",
     alignItems: "center",

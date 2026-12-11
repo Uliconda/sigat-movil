@@ -1,12 +1,9 @@
-// Lógica pura (sin red ni almacenamiento) de la cola de cambios sin conexión.
-// Se mantiene aparte para poder probarla con pruebas unitarias.
 import type { Equipo, EquipoData, QueueLike, QueueOperation, SyncStatus } from "../types";
 
 export function newId(): string {
   return `MOB-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
-// Ordena las llaves de forma recursiva para comparar objetos sin importar el orden.
 export function canonical(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(canonical);
   if (value && typeof value === "object") {
@@ -23,7 +20,6 @@ export function sameData(first: unknown, second: unknown): boolean {
   return JSON.stringify(canonical(first)) === JSON.stringify(canonical(second));
 }
 
-// El teléfono reporta que no hay conexión (antes de intentar llamar a Supabase).
 export class OfflineError extends Error {
   readonly offline = true;
 
@@ -51,7 +47,6 @@ export function isNetworkError(error: unknown): boolean {
     || (e.status ?? 0) >= 500;
 }
 
-// Aplica las operaciones pendientes (en orden) sobre una lista de equipos.
 export function applyQueue(equipos: Equipo[], queue: QueueLike[]): Equipo[] {
   const result = new Map(equipos.map((equipo) => [equipo.id, equipo]));
   queue.forEach((operation) => {
@@ -85,7 +80,6 @@ export function formatEquipoId(number: number): string {
   return `EQ-${String(number).padStart(3, "0")}`;
 }
 
-// Siguiente "EQ-XXX" a partir de los equipos conocidos (respaldo sin conexión).
 export function nextLocalEquipoId(equipos: Pick<Equipo, "id">[]): string {
   const maxNum = equipos.reduce((max, equipo) => {
     const match = /^EQ-(\d+)$/.exec(equipo.id ?? "");

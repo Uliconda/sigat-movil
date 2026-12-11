@@ -24,7 +24,7 @@ export function EditProductScreen({ route, navigation }: NativeStackScreenProps<
     try {
       await updateEquipo(item.id, valores);
       Alert.alert("¡Actualizado!", "Los datos se han guardado.");
-      navigation.navigate("Detalles", { item: { ...item, ...valores } });
+      navigation.popTo("Detalles", { item: { ...item, ...valores } }, { merge: true });
     } catch (error) {
       Alert.alert("Error", error instanceof Error ? error.message : String(error));
     } finally {

@@ -5,8 +5,6 @@ import { supabase } from "../services/supabaseClient";
 import { getEquiposLocal } from "../services/supabaseData";
 import type { Equipo, Personal } from "../types";
 
-// Lista de personal administrativo en vivo + inventario guardado en el teléfono
-// (para saber qué equipo tiene cada quien, también sin conexión).
 export function usePersonal() {
   const navigation = useNavigation();
   const [personal, setPersonal] = useState<Personal[]>([]);
@@ -55,14 +53,12 @@ export function usePersonal() {
     recargarLocal();
     const unsubscribe = navigation.addListener("focus", () => void recargarLocal());
 
-    // La tabla es pequeña: ante cualquier cambio se vuelve a leer completa.
     const channel = supabase
       .channel(`mobile-personal-${Date.now()}-${Math.random().toString(36).slice(2)}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "personal_administrativo" }, () => {
         if (active) void recargar();
       })
       .subscribe((status) => {
-        // Al conectar (o si falla el tiempo real) se descarga la lista una vez.
         if (active && status !== "CLOSED") void recargar();
       });
 

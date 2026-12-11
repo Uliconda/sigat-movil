@@ -1,7 +1,7 @@
 # SIGAT Móvil
 
 [![CI](https://github.com/Uliconda/sigat-movil/actions/workflows/ci.yml/badge.svg)](https://github.com/Uliconda/sigat-movil/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-2.0.0-FF6F00)
+![Versión](https://img.shields.io/badge/versión-2.5.0-FF6F00)
 ![Expo SDK](https://img.shields.io/badge/Expo_SDK-58-000020?logo=expo)
 ![TypeScript](https://img.shields.io/badge/TypeScript-estricto-3178C6?logo=typescript&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?logo=supabase&logoColor=white)

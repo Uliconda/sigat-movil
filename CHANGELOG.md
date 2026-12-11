@@ -3,12 +3,21 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/);
 las versiones siguen [Versionado Semántico](https://semver.org/lang/es/).
 
-## [Sin publicar]
+## [2.5.0] - 2026-12-11
 
-Requiere aplicar en Supabase las migraciones `20261119000000_edificios.sql` y
-`20261119120000_areas.sql` (en `sigat-web`), en ese orden.
+Requiere aplicar en Supabase las migraciones `20261119000000_edificios.sql`,
+`20261119120000_areas.sql` y `20261211000000_movimientos_equipo.sql` (en
+`sigat-web`), en ese orden.
 
 ### Agregado
+
+- **Historial del equipo** (solo administradores): desde el detalle, la acción
+  HISTORIAL muestra la línea de tiempo de préstamos, devoluciones, cambios de
+  estado, ubicación y mantenimiento, con filtros por tipo. Sin conexión muestra
+  la última copia guardada.
+- **Responsiva en préstamos:** al prestar a un alumno o docente hay que marcar
+  que la persona se hace responsable del equipo y, si lo daña o pierde, lo
+  repondrá con uno igual o de mayor costo. La aceptación queda en el historial.
 
 - **Pestañas abajo:** Inicio · Edificios · Categorías · Personal. "Acerca de" y
   "Cerrar sesión" quedan en el menú lateral.
@@ -31,6 +40,8 @@ Requiere aplicar en Supabase las migraciones `20261119000000_edificios.sql` y
   escribe uno nuevo.
 
 ### Cambiado
+
+- La ventana de préstamo se titula "Datos del Alumno o Docente".
 
 - El inventario se carga una sola vez y se comparte entre pestañas (un solo
   canal en tiempo real).

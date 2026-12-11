@@ -27,13 +27,11 @@ export function PersonalListScreen({ navigation }: NativeStackScreenProps<StackP
 
   const resultados = useMemo(() => {
     const filtrados = buscarPersonal(personal, busqueda);
-    // Al buscar se incluye a quien ya dejó de laborar; sin búsqueda, según el filtro.
     return busqueda.trim() || verBajas ? filtrados : filtrados.filter((p) => estaActivo(p));
   }, [personal, busqueda, verBajas]);
   const secciones = useMemo(() => agruparPorDepartamento(resultados), [resultados]);
   const totalBajas = personal.filter((p) => !estaActivo(p)).length;
 
-  // Mantener presionado: opción de eliminar para siempre (solo administradores).
   const opciones = (persona: Personal) => {
     if (!canManage(userData)) return;
     Alert.alert("Opciones", persona.nombre, [

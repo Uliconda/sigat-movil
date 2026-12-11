@@ -2,7 +2,6 @@ import { BRAND } from "../theme/colors";
 
 export const CATEGORIA_GENERAL = "GENERAL";
 
-// Valor especial de los selectores para escribir una carpeta nueva.
 export const OPCION_OTRA = "Otra";
 
 export interface CategoriaConfig {
@@ -25,7 +24,6 @@ export function getCategoriaConfig(nombre?: string | null): CategoriaConfig {
   return CATEGORY_CONFIG[normalizarCarpeta(nombre)] ?? { icon: "📁", color: BRAND.primary };
 }
 
-// Nombre de carpeta normalizado; vacío = "GENERAL".
 export function normalizarCarpeta(nombre?: unknown): string {
   const limpio = nombre ? String(nombre).trim().toUpperCase() : "";
   return limpio || CATEGORIA_GENERAL;

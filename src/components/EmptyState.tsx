@@ -7,11 +7,9 @@ interface EmptyStateProps {
   icon?: ComponentProps<typeof Ionicons>["name"];
   title: string;
   message?: string;
-  /** Muestra un indicador de carga en lugar del ícono. */
   loading?: boolean;
 }
 
-// Mensaje centrado para listas vacías, búsquedas sin resultados o la primera carga.
 export function EmptyState({ icon = "cube-outline", title, message, loading = false }: EmptyStateProps) {
   const { colors } = useTheme();
   return (

@@ -11,14 +11,11 @@ export interface OpcionChip {
 interface FiltroChipsProps {
   titulo: string;
   opciones: OpcionChip[];
-  /** null = "Todos". */
   valor: string | null;
   onCambiar: (valor: string | null) => void;
   etiquetaTodos?: string;
 }
 
-// Fila deslizable de filtros: "Todos" + una opción por valor. Tocar la opción
-// elegida la quita.
 export function FiltroChips({ titulo, opciones, valor, onCambiar, etiquetaTodos = "Todos" }: FiltroChipsProps) {
   const { colors } = useTheme();
 

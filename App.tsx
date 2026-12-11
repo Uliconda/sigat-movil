@@ -10,7 +10,6 @@ import { getProfile, startSyncMonitor } from "./src/services/supabaseData";
 import { useTheme } from "./src/theme/useTheme";
 import type { Perfil } from "./src/types";
 
-// Restaura la sesión de Supabase y carga el perfil SIGAT de la cuenta activa.
 function useSession() {
   const [user, setUser] = useState<User | null>(null);
   const [userData, setUserData] = useState<Perfil | null>(null);
@@ -21,7 +20,6 @@ function useSession() {
     let active = true;
     let requestId = 0;
 
-    // El token solo se renueva mientras la app está en primer plano.
     const appStateSubscription = AppState.addEventListener("change", (state) => {
       if (state === "active") supabase.auth.startAutoRefresh();
       else supabase.auth.stopAutoRefresh();
@@ -67,7 +65,6 @@ function useSession() {
       void applySession(data.session);
     }).catch(handleRestoreError);
 
-    // setTimeout: Supabase recomienda no llamar a la API dentro del callback.
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setTimeout(() => {
         if (active) void applySession(session);
@@ -102,7 +99,6 @@ export default function App() {
   const { colors } = useTheme();
   const { user, userData, setUserData, authError, isLoading } = useSession();
 
-  // Sincroniza los cambios hechos sin conexión mientras haya una sesión activa.
   useEffect(() => {
     if (!user?.id || userData?.must_change_password) return undefined;
     return startSyncMonitor(user.id);

@@ -11,7 +11,6 @@ interface EquipoCardProps {
   onPress: () => void;
 }
 
-// Tarjeta de un equipo en las listas del inventario.
 export function EquipoCard({ item, onPress }: EquipoCardProps) {
   const { colors } = useTheme();
   const estado = getEstadoInfo(item.estado);
@@ -24,11 +23,12 @@ export function EquipoCard({ item, onPress }: EquipoCardProps) {
       style={[styles.card, { backgroundColor: colors.card, borderColor: colors.divider }]}
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${item.nombre || "Sin nombre"}, ${estado.label}`}
+      accessibilityLabel={`${item.nombre || "Sin nombre"}, ${item.id}, ${estado.label}`}
     >
       <View style={[styles.cardIndicator, { backgroundColor: estado.color }]} />
       <View style={styles.cardContent}>
         <Text style={[styles.cardTitle, { color: colors.text }]}>{item.nombre || "Sin nombre"}</Text>
+        <Text style={{ color: colors.primary, fontSize: 12, fontWeight: "bold", marginTop: 2 }}>{item.id}</Text>
         <Text style={[styles.cardSubtitle, { color: colors.subText }]}>👤 {poseedor}</Text>
         {ubicacion ? (
           <Text style={[styles.cardSubtitle, { color: colors.subText, marginTop: 0 }]} numberOfLines={1}>📍 {ubicacion}</Text>

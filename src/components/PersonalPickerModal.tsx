@@ -15,8 +15,6 @@ interface PersonalPickerModalProps {
   onConfirm: (persona: Personal) => void;
 }
 
-// Elige a quién del personal administrativo (que siga laborando) se le asigna el equipo.
-// Usa la lista guardada en el teléfono, así que también funciona sin conexión.
 export function PersonalPickerModal({ visible, equipoNombre, loading = false, onCancel, onConfirm }: PersonalPickerModalProps) {
   const { colors } = useTheme();
   const [personal, setPersonal] = useState<Personal[] | null>(null);

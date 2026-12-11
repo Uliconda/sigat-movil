@@ -1,18 +1,14 @@
 import { StyleSheet } from "react-native";
 import { BRAND } from "./colors";
 
-// Estilos de estructura compartidos. Los colores que dependen del modo
-// claro/oscuro se aplican en cada pantalla con useTheme().
 export const styles = StyleSheet.create({
   container: { flex: 1, padding: 15 },
 
-  // --- Login ---
   loginContainer: { flex: 1, justifyContent: "center", padding: 20 },
   loginTitle: { fontSize: 32, fontWeight: "bold", textAlign: "center", marginBottom: 5 },
   loginSubtitle: { fontSize: 16, textAlign: "center", marginBottom: 40 },
   loginCard: { padding: 20, borderRadius: 15, elevation: 5 },
 
-  // --- Menú lateral ---
   drawerHeader: {
     padding: 20,
     paddingTop: 40,
@@ -23,7 +19,6 @@ export const styles = StyleSheet.create({
   drawerName: { fontSize: 18, fontWeight: "bold", textAlign: "center" },
   drawerEmail: { fontSize: 14, textAlign: "center", marginTop: 2 },
 
-  // --- Botones y formularios ---
   bigOrangeButton: {
     backgroundColor: BRAND.primary,
     padding: 15,
@@ -38,7 +33,6 @@ export const styles = StyleSheet.create({
   input: { width: "100%", borderRadius: 10, padding: 15, marginBottom: 15, borderWidth: 1 },
   textArea: { height: 80, textAlignVertical: "top" },
 
-  // --- Tarjetas de equipo ---
   sectionTitle: { fontSize: 14, fontWeight: "bold" },
   card: {
     borderRadius: 8,
@@ -54,7 +48,6 @@ export const styles = StyleSheet.create({
   cardSubtitle: { fontSize: 12, marginTop: 2, marginBottom: 4 },
   cardStatus: { fontSize: 10, marginTop: 5, fontWeight: "bold" },
 
-  // --- Detalle ---
   headerTitle: { fontSize: 22, fontWeight: "bold", marginBottom: 20, textAlign: "center", marginTop: 10 },
   detailCard: { borderRadius: 12, padding: 20, marginBottom: 25 },
   label: { fontSize: 12, marginTop: 15, textTransform: "uppercase" },
@@ -83,7 +76,6 @@ export const styles = StyleSheet.create({
   adminAction: { flexDirection: "row", alignItems: "center" },
   adminActionText: { marginLeft: 5, fontWeight: "bold" },
 
-  // --- Escáner ---
   closeButton: {
     position: "absolute",
     bottom: 50,
@@ -106,7 +98,6 @@ export const styles = StyleSheet.create({
     fontWeight: "bold",
   },
 
-  // --- Modales ---
   modalOverlay: { flex: 1, justifyContent: "center", alignItems: "center", padding: 20 },
   modalView: {
     width: "100%",
@@ -126,7 +117,6 @@ export const styles = StyleSheet.create({
   modalButton: { borderRadius: 10, padding: 15, elevation: 2, width: "48%", alignItems: "center" },
   textStyle: { color: "white", fontWeight: "bold", textAlign: "center" },
 
-  // --- Botón flotante ---
   fab: {
     position: "absolute",
     width: 60,
@@ -144,7 +134,6 @@ export const styles = StyleSheet.create({
     shadowRadius: 3,
   },
 
-  // --- Carpetas (categorías) ---
   headerRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 15 },
   searchContainer: {
     flexDirection: "row",

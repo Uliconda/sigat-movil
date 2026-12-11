@@ -12,10 +12,6 @@ import { useTheme } from "../theme/useTheme";
 import type { StackParamList } from "../types";
 import { categoriaDe, contarPor, contarPorEstado, espacioDe, filtrarEquipos, SIN_EDIFICIO, SIN_ESPACIO } from "../utils/ubicacion";
 
-// Un edificio: sus espacios (del catálogo, aunque estén vacíos, para poder
-// agregar equipos ahí) y sus categorías (solo las que tienen equipos). Un
-// espacio abre su lista con chips de departamento / área; desde ahí el botón +
-// agrega el equipo con edificio, espacio y área ya definidos.
 export function EdificioScreen({ route, navigation }: NativeStackScreenProps<StackParamList, "Edificio">) {
   const { edificio } = route.params;
   const { userData } = useAuth();

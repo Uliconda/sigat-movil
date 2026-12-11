@@ -6,7 +6,6 @@ import { FieldLabel, ThemedInput } from "./ThemedInput";
 
 type PasswordInputProps = Omit<TextInputProps, "secureTextEntry"> & { label?: string };
 
-// Campo de contraseña con un botón (ojo) para mostrar u ocultar lo escrito.
 export function PasswordInput({ label, style, ...props }: PasswordInputProps) {
   const { colors } = useTheme();
   const [visible, setVisible] = useState(false);
@@ -20,7 +19,6 @@ export function PasswordInput({ label, style, ...props }: PasswordInputProps) {
           secureTextEntry={!visible}
           autoCapitalize="none"
           autoCorrect={false}
-          // Deja espacio para el botón y anula el margen del campo (lo pone el contenedor).
           style={[{ paddingRight: 52, marginBottom: 0 }, style]}
         />
         <TouchableOpacity

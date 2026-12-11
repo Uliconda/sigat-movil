@@ -1,8 +1,4 @@
 #!/usr/bin/env node
-// EAS lo ejecuta antes de compilar (script "eas-build-pre-install" en package.json).
-// Detiene la compilación si faltan las variables de Supabase o si tienen los
-// valores de ejemplo, en lugar de generar una APK que se cierra al abrir.
-// También se puede ejecutar a mano: npm run check-env
 
 const VARIABLES = ["EXPO_PUBLIC_SUPABASE_URL", "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY"];
 const errores = [];

@@ -1,6 +1,3 @@
-// Supabase en memoria para pruebas: imita las tablas equipos/historial/carpetas
-// y los RPC que usa la app (update/delete_equipo_if_unchanged, next_equipo_id,
-// crear_carpeta).
 import { sameData } from "../src/services/offlineQueue";
 import type { Carpeta, EquipoData } from "../src/types";
 

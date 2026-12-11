@@ -3,7 +3,6 @@ import { getCarpetas, getEquipos } from "../services/supabaseData";
 import type { CategoryTree } from "../types";
 import { buildInventoryTree } from "../utils/carpetas";
 
-// Árbol de carpetas para los selectores de los formularios.
 export function useCategoryTree() {
   const [tree, setTree] = useState<CategoryTree>({});
 
