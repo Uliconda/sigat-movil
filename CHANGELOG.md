@@ -3,6 +3,15 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/);
 las versiones siguen [Versionado Semántico](https://semver.org/lang/es/).
 
+## [Sin publicar]
+
+### Cambiado
+
+- **Préstamos:** primero se elige si el equipo es para un alumno o un docente.
+  El alumno se registra con su matrícula (teclado numérico) y el docente con su
+  usuario de correo `d.nombre.apellido` (teclado de texto), que se propone a
+  partir del nombre y se puede corregir. Los avisos se envían a ese correo.
+
 ## [2.5.0] - 2026-12-11
 
 Requiere aplicar en Supabase las migraciones `20261119000000_edificios.sql`,

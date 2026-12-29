@@ -181,7 +181,8 @@ un conflicto nuevo.
 
 **Préstamos y escáner**
 
-- La matrícula acepta letras.
+- El préstamo pregunta si es alumno (matrícula numérica) o docente
+  (`d.nombre.apellido`); ambos se guardan en `alumno_matricula`.
 - El sonido del escáner va incluido en la app: funciona sin red y en iOS.
 - La pantalla de permiso de cámara respeta el tema.
 

@@ -15,6 +15,7 @@ import { useTheme } from "../theme/useTheme";
 import type { Equipo, StackParamList, Personal } from "../types";
 import { esAdministrativo, formatearFecha } from "../utils/personal";
 import { fechaIngresoDe } from "../utils/fechaIngreso";
+import { correoDe, errorIdentificador, esUsuarioDocente, type TipoPrestatario, usuarioDocente } from "../utils/prestatario";
 import { describirUbicacion } from "../utils/ubicacion";
 
 type AccionMotivo = "BAJA" | "REACTIVAR";
@@ -34,6 +35,11 @@ interface AdminActionProps {
 }
 
 const ORIGEN_APP = "Vía App Móvil 📱";
+
+const TIPOS_PRESTATARIO: { tipo: TipoPrestatario; etiqueta: string; icono: ComponentProps<typeof Ionicons>["name"] }[] = [
+  { tipo: "alumno", etiqueta: "Alumno", icono: "school-outline" },
+  { tipo: "docente", etiqueta: "Docente", icono: "briefcase-outline" },
+];
 
 const TEXTO_RESPONSIVA =
   "La persona que se lleva el equipo se hace responsable de cuidarlo y devolverlo en las mismas condiciones. " +
@@ -86,8 +92,11 @@ export function DetailScreen({ route, navigation }: NativeStackScreenProps<Stack
   const [loading, setLoading] = useState(false);
 
   const [loanModalVisible, setLoanModalVisible] = useState(false);
-  const [nombreAlumno, setNombreAlumno] = useState("");
+  const [tipoPrestatario, setTipoPrestatario] = useState<TipoPrestatario | null>(null);
+  const [nombrePrestatario, setNombrePrestatario] = useState("");
+  const [apellidosDocente, setApellidosDocente] = useState("");
   const [matriculaAlumno, setMatriculaAlumno] = useState("");
+  const [usuarioEditado, setUsuarioEditado] = useState<string | null>(null);
   const [aceptaResponsiva, setAceptaResponsiva] = useState(false);
 
   const [personalModalVisible, setPersonalModalVisible] = useState(false);
@@ -131,13 +140,32 @@ export function DetailScreen({ route, navigation }: NativeStackScreenProps<Stack
 
   useEffect(() => navigation.addListener("focus", refrescarDatos), [navigation, refrescarDatos]);
 
+  const esDocente = tipoPrestatario === "docente";
+  const identificador = esDocente ? usuarioEditado ?? usuarioDocente(nombrePrestatario, apellidosDocente) : matriculaAlumno;
+
+  const elegirTipoPrestatario = (tipo: TipoPrestatario | null) => {
+    setTipoPrestatario(tipo);
+    setNombrePrestatario("");
+    setApellidosDocente("");
+    setMatriculaAlumno("");
+    setUsuarioEditado(null);
+  };
+
   const handleConfirmarPrestamo = async () => {
-    const nombre = nombreAlumno.trim();
-    const matricula = matriculaAlumno.trim();
-    if (!nombre || !matricula) {
-      Alert.alert("Campos vacíos", "Por favor ingresa nombre y matrícula.");
+    if (!tipoPrestatario) {
+      Alert.alert("Falta un dato", "Indica si el equipo es para un alumno o un docente.");
       return;
     }
+    if (!nombrePrestatario.trim() || (esDocente && !apellidosDocente.trim())) {
+      Alert.alert("Campos vacíos", esDocente ? "Por favor ingresa nombre y apellidos." : "Por favor ingresa el nombre.");
+      return;
+    }
+    const errorDato = errorIdentificador(tipoPrestatario, identificador);
+    if (errorDato) {
+      Alert.alert(esDocente ? "Revisa el usuario" : "Revisa la matrícula", errorDato);
+      return;
+    }
+    const nombre = `${nombrePrestatario.trim()} ${esDocente ? apellidosDocente.trim() : ""}`.trim();
     if (!aceptaResponsiva) {
       Alert.alert("Falta la responsiva", "La persona debe aceptar hacerse responsable del equipo para poder prestarlo.");
       return;
@@ -149,8 +177,8 @@ export function DetailScreen({ route, navigation }: NativeStackScreenProps<Stack
         estado: ESTADOS.PRESTADO,
         usuarioActual: usuario,
         alumno_nombre: nombre,
-        alumno_matricula: matricula,
-        poseedor_actual: `${nombre} (${matricula})`,
+        alumno_matricula: identificador,
+        poseedor_actual: `${nombre} (${identificador})`,
         fecha_prestamo: ahora,
         responsiva_aceptada_en: ahora,
       };
@@ -160,13 +188,12 @@ export function DetailScreen({ route, navigation }: NativeStackScreenProps<Stack
         accion: "PRÉSTAMO",
         fecha: new Date(),
         admin: userData?.nombre || "Usuario Desconocido",
-        observaciones: `Prestado a: ${nombre} (${matricula}) - Aceptó la responsiva de cuidado del equipo - ${ORIGEN_APP}`,
+        observaciones: `Prestado a: ${nombre} (${identificador}) - Aceptó la responsiva de cuidado del equipo - ${ORIGEN_APP}`,
       });
 
       setItem((prev) => ({ ...prev, ...changes }));
       setLoanModalVisible(false);
-      setNombreAlumno("");
-      setMatriculaAlumno("");
+      elegirTipoPrestatario(null);
       setAceptaResponsiva(false);
       Alert.alert("¡Éxito!", "El préstamo se guardó. Se sincronizará cuando haya conexión.");
     } catch {
@@ -354,7 +381,10 @@ export function DetailScreen({ route, navigation }: NativeStackScreenProps<Stack
                 value={item.alumno_nombre || item.poseedor_actual || "Sin datos"}
                 valueStyle={styles.valueHighlight}
               />
-              <Field label="Matrícula:" value={item.alumno_matricula || "-"} />
+              <Field
+                label={esUsuarioDocente(item.alumno_matricula) ? "Correo (docente):" : "Matrícula:"}
+                value={esUsuarioDocente(item.alumno_matricula) ? correoDe(item.alumno_matricula!) : item.alumno_matricula || "-"}
+              />
             </>
           )}
 
@@ -392,6 +422,7 @@ export function DetailScreen({ route, navigation }: NativeStackScreenProps<Stack
               if (administrativo) {
                 setPersonalModalVisible(true);
               } else {
+                elegirTipoPrestatario(null);
                 setAceptaResponsiva(false);
                 setLoanModalVisible(true);
               }
@@ -420,32 +451,96 @@ export function DetailScreen({ route, navigation }: NativeStackScreenProps<Stack
       <FormModal
         visible={loanModalVisible}
         animationType="slide"
-        title="Datos del Alumno o Docente"
-        subtitle="Ingresa quién recibe el equipo"
+        title="Prestar Equipo"
+        subtitle="¿Quién recibe el equipo?"
         onCancel={() => setLoanModalVisible(false)}
         onConfirm={handleConfirmarPrestamo}
-        confirmDisabled={!aceptaResponsiva}
+        confirmDisabled={!tipoPrestatario || !aceptaResponsiva}
         loading={loading}
       >
-        <LabeledInput label="Nombre Completo:" placeholder="Ej. Juan Pérez" value={nombreAlumno} onChangeText={setNombreAlumno} />
-        <LabeledInput
-          label="Matrícula:"
-          placeholder="Ej. 2314209"
-          autoCapitalize="characters"
-          autoCorrect={false}
-          value={matriculaAlumno}
-          onChangeText={setMatriculaAlumno}
-        />
-        <TouchableOpacity
-          onPress={() => setAceptaResponsiva((v) => !v)}
-          accessibilityRole="checkbox"
-          accessibilityState={{ checked: aceptaResponsiva }}
-          accessibilityLabel={TEXTO_RESPONSIVA}
-          style={{ alignSelf: "stretch", flexDirection: "row", alignItems: "flex-start", gap: 10, marginTop: 5, marginBottom: 15 }}
-        >
-          <Ionicons name={aceptaResponsiva ? "checkbox" : "square-outline"} size={24} color={colors.primary} />
-          <Text style={{ flex: 1, color: colors.text, fontSize: 13, lineHeight: 18 }}>{TEXTO_RESPONSIVA}</Text>
-        </TouchableOpacity>
+        <View style={{ alignSelf: "stretch", flexDirection: "row", gap: 10, marginBottom: 15 }}>
+          {TIPOS_PRESTATARIO.map(({ tipo, etiqueta, icono }) => {
+            const activo = tipoPrestatario === tipo;
+            return (
+              <TouchableOpacity
+                key={tipo}
+                onPress={() => !activo && elegirTipoPrestatario(tipo)}
+                disabled={loading}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: activo }}
+                style={{
+                  flex: 1,
+                  alignItems: "center",
+                  padding: 12,
+                  borderRadius: 10,
+                  borderWidth: 1.5,
+                  borderColor: activo ? colors.primary : colors.divider,
+                }}
+              >
+                <Ionicons name={icono} size={24} color={activo ? colors.primary : colors.subText} />
+                <Text style={{ color: activo ? colors.primary : colors.text, fontWeight: "bold", marginTop: 4 }}>{etiqueta}</Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+
+        {tipoPrestatario && (
+          <>
+            <LabeledInput
+              key={`nombre-${tipoPrestatario}`}
+              label={esDocente ? "Nombre(s):" : "Nombre Completo:"}
+              placeholder={esDocente ? "Ej. Juan Carlos" : "Ej. Juan Pérez"}
+              autoCapitalize="words"
+              value={nombrePrestatario}
+              onChangeText={setNombrePrestatario}
+            />
+            {esDocente ? (
+              <>
+                <LabeledInput
+                  label="Apellidos:"
+                  placeholder="Ej. Pérez López"
+                  autoCapitalize="words"
+                  value={apellidosDocente}
+                  onChangeText={setApellidosDocente}
+                />
+                <LabeledInput
+                  key="usuario"
+                  label="Usuario de correo:"
+                  placeholder="d.nombre.apellido"
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  value={identificador}
+                  onChangeText={(texto) => setUsuarioEditado(texto.trim().toLowerCase())}
+                />
+              </>
+            ) : (
+              <LabeledInput
+                key="matricula"
+                label="Matrícula:"
+                placeholder="Ej. 2314209"
+                keyboardType="number-pad"
+                value={matriculaAlumno}
+                onChangeText={(texto) => setMatriculaAlumno(texto.replace(/\D/g, ""))}
+              />
+            )}
+            {identificador ? (
+              <Text style={{ alignSelf: "stretch", color: colors.subText, fontSize: 12, marginBottom: 10 }}>
+                {errorIdentificador(tipoPrestatario, identificador) ?? `Los avisos llegarán a ${correoDe(identificador)}`}
+              </Text>
+            ) : null}
+            <TouchableOpacity
+              onPress={() => setAceptaResponsiva((v) => !v)}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: aceptaResponsiva }}
+              accessibilityLabel={TEXTO_RESPONSIVA}
+              style={{ alignSelf: "stretch", flexDirection: "row", alignItems: "flex-start", gap: 10, marginTop: 5, marginBottom: 15 }}
+            >
+              <Ionicons name={aceptaResponsiva ? "checkbox" : "square-outline"} size={24} color={colors.primary} />
+              <Text style={{ flex: 1, color: colors.text, fontSize: 13, lineHeight: 18 }}>{TEXTO_RESPONSIVA}</Text>
+            </TouchableOpacity>
+          </>
+        )}
       </FormModal>
 
       <PersonalPickerModal
