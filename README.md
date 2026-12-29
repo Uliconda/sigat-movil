@@ -26,7 +26,7 @@ comparten la misma base de datos y se actualizan en tiempo real.
 
 | | |
 |---|---|
-| 📷 **Escanear y prestar** | Se escanea el QR del equipo, se capturan nombre y matrícula, y queda registrado. |
+| 📷 **Escanear y prestar** | Se escanea el QR del equipo, se elige alumno (matrícula) o docente (`d.nombre.apellido`), y queda registrado. |
 | 🔐 **Devolución verificada** | Para devolver hay que volver a escanear el QR del mismo equipo, y se evalúa su estado físico (bueno, aceptable, reemplazar). |
 | 📶 **Funciona sin conexión** | Todo se guarda en el teléfono y se sincroniza al recuperar la conexión. |
 | ⚡ **Tiempo real** | Lo que cambia en la web u otro teléfono aparece sin recargar. |
